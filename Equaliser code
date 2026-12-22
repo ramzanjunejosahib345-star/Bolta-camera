@@ -1,0 +1,175 @@
+-- KSR_PLUGIN_ID: eq_master_loader
+-- KSR_VERSION: 1.0
+-- Earbuds Equalizer v1.0 - Developer: Muhammad Ramzan Qadri
+-- Pure ASCII file. Updates are kept in the app's private folder, never in the plugin folder.
+EQ_UPDATE_URL = "https://raw.githubusercontent.com/ramzanjunejosahib345-star/Bolta-camera/main/Equaliser%20code"
+EQ_VERSION_URL = "https://raw.githubusercontent.com/ramzanjunejosahib345-star/Bolta-camera/main/Equaliser%20version"
+require "import"
+import "java.io.*"
+import "java.lang.Byte"
+import "java.lang.reflect.Array"
+import "java.util.zip.Inflater"
+local EMB_VER = "1.0"
+local PAYLOAD = {
+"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",
+}
+local service = service or this
+local function say(t)
+  if pcall(function() service.speak(t) end) then return end
+  if pcall(function() service.asyncSpeak(t) end) then return end
+  pcall(function() service.speak()(t) end)
+end
+local function cacheFile()
+  local dir = nil
+  pcall(function() dir = service.getFilesDir() end)
+  if dir == nil then pcall(function() dir = service.getExternalFilesDir(nil) end) end
+  if dir == nil then return nil end
+  return tostring(dir.getAbsolutePath()) .. "/eq_master_code.lua"
+end
+local function verParts(v)
+  local t = {}
+  for n in tostring(v or ""):gmatch("%d+") do t[#t + 1] = tonumber(n) end
+  return t
+end
+local function isNewer(a, b)
+  local x, y = verParts(a), verParts(b)
+  for i = 1, math.max(#x, #y) do
+    local p, q = x[i] or 0, y[i] or 0
+    if p ~= q then return p > q end
+  end
+  return false
+end
+local function readAll(p)
+  local ok, d = pcall(function()
+    local f = io.open(p, "rb")
+    if not f then return nil end
+    local t = f:read("a")
+    f:close()
+    return t
+  end)
+  if ok then return d end
+  return nil
+end
+local function inflateB64(b64)
+  local data = luajava.bindClass("android.util.Base64").decode(b64, 0)
+  local inf = Inflater()
+  inf.setInput(data)
+  local baos = ByteArrayOutputStream()
+  local buf = Array.newInstance(Byte.TYPE, 65536)
+  local guard = 0
+  while not inf.finished() and guard < 8000 do
+    local n = tonumber(inf.inflate(buf))
+    if n > 0 then baos.write(buf, 0, n)
+    elseif inf.needsInput() or inf.needsDictionary() then break end
+    guard = guard + 1
+  end
+  pcall(function() inf["end"]() end)
+  return tostring(baos.toString("UTF-8"))
+end
+local function embeddedCode()
+  return inflateB64(table.concat(PAYLOAD))
+end
+-- Used by the updater: takes the text of a newer loader file and returns the plugin code inside it
+function EQ_EXTRACT(text)
+  local ok, res = pcall(function()
+    local parts = {}
+    for line in tostring(text):gmatch("[^\r\n]+") do
+      local b = line:match('^"([A-Za-z0-9+/=]+)",?$')
+      if b then parts[#parts + 1] = b end
+    end
+    if #parts == 0 then return nil end
+    return inflateB64(table.concat(parts))
+  end)
+  if ok then return res end
+  return nil
+end
+local function tcClip(msg)
+  local done = false
+  for _, c in ipairs({service, this, activity}) do
+    if c ~= nil and not done then
+      pcall(function()
+        local cm = c.getSystemService("clipboard")
+        cm.setPrimaryClip(luajava.bindClass("android.content.ClipData").newPlainText("error", msg))
+        done = true
+      end)
+    end
+  end
+  return done
+end
+function EQ_FATAL(err)
+  local msg = "Earbuds Equalizer " .. EMB_VER .. " error: " .. tostring(err)
+  local copied = tcClip(msg)
+  pcall(function() say("Could not start. " .. (copied and "The error text is copied. " or "") .. "A window with the error text is open. " .. tostring(err)) end)
+  for _, c in ipairs({service, this, activity}) do
+    if c ~= nil then
+      local shown = false
+      pcall(function()
+        local b = luajava.newInstance("android.app.AlertDialog$Builder", c)
+        b.setTitle("Earbuds Equalizer error")
+        b.setMessage(msg)
+        b.setPositiveButton("Close", nil)
+        b.setNeutralButton("Copy", luajava.createProxy("android.content.DialogInterface$OnClickListener", {onClick = function()
+          if tcClip(msg) then say("Copied") else say("Could not copy") end
+        end}))
+        b.setNegativeButton("Share", luajava.createProxy("android.content.DialogInterface$OnClickListener", {onClick = function()
+          pcall(function()
+            local Intent = luajava.bindClass("android.content.Intent")
+            local it = Intent("android.intent.action.SEND")
+            it.setType("text/plain")
+            it.putExtra("android.intent.extra.TEXT", msg)
+            local ch = Intent.createChooser(it, "Share the error")
+            ch.addFlags(268435456)
+            c.startActivity(ch)
+          end)
+        end}))
+        local d = b.create()
+        pcall(function() d.getWindow().setType(2032) end)
+        local ok2 = pcall(function() d.show() end)
+        if not ok2 then
+          pcall(function() d.getWindow().setType(2038) end)
+          ok2 = pcall(function() d.show() end)
+        end
+        shown = ok2
+      end)
+      if shown then break end
+    end
+  end
+end
+function EQ_START()
+  local cf = cacheFile()
+  local cached = cf and readAll(cf)
+  if cached and cached:find("KSR_PLUGIN_ID:%s*eq_master%s") then
+    local cv = cached:match("KSR_VERSION:%s*([%d%.]+)")
+    if cv and not isNewer(cv, EMB_VER) then pcall(function() os.remove(cf) end) end
+    if cv and isNewer(cv, EMB_VER) then
+      local fn = load(cached, "=tc_update", "t", _ENV)
+      if fn then
+        local ok, err = pcall(fn)
+        if ok then return end
+        say("Updated version could not start, using built-in version. " .. tostring(err))
+        pcall(function() os.remove(cf) end)
+      end
+    end
+  end
+  local ok, err = pcall(function()
+    local fn, e = load(embeddedCode(), "=tc_plugin", "t", _ENV)
+    if not fn then error("load failed: " .. tostring(e)) end
+    fn()
+  end)
+  if not ok then EQ_FATAL(err) end
+end
+EQ_START()
